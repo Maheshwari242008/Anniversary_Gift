@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Heart, Sparkles, RotateCcw, ArrowDown, Volume2, VolumeX } from 'lucide-react'
 
@@ -51,9 +51,28 @@ function App() {
   const [messageIndex, setMessageIndex] = useState(0)
   const [revealed, setRevealed] = useState({})
   const [soundOn, setSoundOn] = useState(false)
+  const audioRef = useRef(null)
+
+  const toggleMusic = () => {
+    if (!audioRef.current) return
+
+    if (audioRef.current.paused) {
+      audioRef.current.play()
+        .then(() => setSoundOn(true))
+        .catch(() => setSoundOn(false))
+    } else {
+      audioRef.current.pause()
+      setSoundOn(false)
+    }
+  }
 
   const startSurprise = () => {
     if (stage !== 'landing') return
+    if (audioRef.current) {
+      audioRef.current.play()
+        .then(() => setSoundOn(true))
+        .catch(() => setSoundOn(false))
+    }
     setStage('countdown')
     setCount(3)
     let n = 3
@@ -80,12 +99,13 @@ function App() {
 
   return (
     <main className="site-shell">
+      <audio ref={audioRef} src="/music/anniversary.mp3" loop preload="auto" />
       <div className="ambient ambient-one" /><div className="ambient ambient-two" />
       <div className="grain" />
       <header className="topbar">
         <a className="brand" href="#" onClick={e => { e.preventDefault(); replay() }}><span className="brand-mark">w.</span><span>WEBORA<span className="brand-dot">.</span>STUDIO<span className="brand-year">2012</span></span></a>
         <div className="top-note"><span className="live-dot" /> MADE WITH A LITTLE EXTRA LOVE</div>
-        <button className="sound-toggle" onClick={() => setSoundOn(v => !v)} aria-label="Toggle sound effect preference">{soundOn ? <Volume2 size={16}/> : <VolumeX size={16}/>}<span>{soundOn ? 'SOUND ON' : 'SOUND OFF'}</span></button>
+        <button className="sound-toggle" onClick={toggleMusic} aria-label="Toggle background music">{soundOn ? <Volume2 size={16}/> : <VolumeX size={16}/>}<span>{soundOn ? 'SOUND ON' : 'SOUND OFF'}</span></button>
       </header>
 
       <div className="petal-field" aria-hidden="true">
